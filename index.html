@@ -6,257 +6,602 @@
   <title>Field + Crop Eye | Sidhgrow Chemicals</title>
   <style>
     :root {
-      --bg: #f4f7f2;
+      --bg: #f3f7f2;
       --card: #ffffff;
       --primary: #1b5e20;
-      --primary-dark: #0f3d14;
+      --primary-dark: #0d3b12;
       --accent: #2e7d32;
-      --text: #1c241d;
-      --muted: #556357;
-      --border: #dce5dc;
+      --text: #1b241c;
+      --muted: #526154;
+      --border: #d9e4d9;
+      --danger: #b71c1c;
+      --warn: #e65100;
+      --info: #0f4c81;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 72px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 86px; }
+
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff; padding: 16px; position: sticky; top: 0; z-index: 20;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      color: #fff;
+      padding: 13px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.14);
     }
+
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    header h1 { font-size: 1.2rem; }
-    header p { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
-    .lang-btn {
-      background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4);
-      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    header h1 { font-size: 1.15rem; letter-spacing: 0.2px; }
+    header p { font-size: 0.77rem; opacity: 0.92; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hdr-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.42);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.78rem;
     }
-    .search-box { margin-top: 12px; }
-    .search-box input {
-      width: 100%; padding: 11px 14px; border-radius: 10px; border: none;
-      font-size: 0.95rem; outline: none; color: var(--text);
+    .hdr-btn.synced { background: #2e7d32; border-color: #b9f6ca; }
+    .hdr-btn.pending { background: #bf360c; border-color: #ffccbc; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 62px;
+      z-index: 30;
     }
-    .filters {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px;
-      background: #fff; border-bottom: 1px solid var(--border);
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 14px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+
+    .search-filter-box, .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .form-card h3 { font-size: 1rem; color: var(--primary-dark); margin-bottom: 2px; }
+    .form-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .search-filter-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .chip {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; white-space: nowrap; cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .status-bar { padding: 10px 16px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px; padding: 0 16px 16px;
-    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .status-bar { font-size: 0.84rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 15px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .meta { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: var(--accent); }
-    .card h2 { font-size: 1.05rem; color: var(--primary-dark); }
-    .tech { font-size: 0.82rem; font-weight: 700; color: #37474f; background: #eef4ee; padding: 5px 8px; border-radius: 6px; }
-    .field { font-size: 0.84rem; line-height: 1.45; color: var(--text); }
-    .field strong { color: var(--primary-dark); }
-    .wa-btn {
-      margin-top: auto; display: inline-block; text-align: center; text-decoration: none;
-      background: #128c7e; color: #fff; padding: 9px 12px; border-radius: 9px;
-      font-size: 0.86rem; font-weight: 600;
+    .meta { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+    .card h2 { font-size: 1rem; color: var(--primary-dark); }
+    .tech { font-size: 0.8rem; font-weight: 700; color: #263238; background: #eef4ee; padding: 6px 8px; border-radius: 6px; }
+    .field { font-size: 0.83rem; line-height: 1.45; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
     }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 4px; z-index: 20;
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.79rem; font-weight: 700; color: var(--primary-dark); }
+    input, select, textarea {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
     }
-    .nav-item { font-size: 0.72rem; text-align: center; color: var(--muted); font-weight: 600; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.94; }
+    .btn.secondary { background: #455a64; }
+    .btn.info { background: var(--info); }
+    .btn.warn { background: var(--warn); }
+    .btn.danger { background: var(--danger); }
+    .btn.sm { padding: 5px 10px; font-size: 0.76rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    .photo-preview {
+      max-width: 100%;
+      max-height: 145px;
+      border-radius: 8px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+    }
+
+    .list-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .badge {
+      display: inline-block;
+      background: #e8f5e9;
+      color: var(--primary-dark);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .badge.warn { background: #fff3e0; color: #e65100; }
+    .badge.high { background: #ffebee; color: #b71c1c; }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+    .alert-safe { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .alert-warn { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+
+    .footer-note {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 35;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="top-bar">
       <div>
-        <h1>Field + Crop Eye</h1>
-        <p id="subTitle">Sidhgrow Chemicals • Smart Crop &amp; Field Monitoring • Karnal, Haryana</p>
+        <h1 id="appTitle">Field + Crop Eye | Sidhgrow Chemicals</h1>
+        <p id="appSubtitle">72 Products • Retailers • Attendance (6PM) • Odometer • Weather • Demo</p>
       </div>
-      <button class="lang-btn" id="langToggle" type="button">EN / हिं</button>
-    </div>
-    <div class="search-box">
-      <input id="searchInput" type="text" placeholder="ब्रांड, टेक्निकल, कैटेगरी, कीट या फसल खोजें..." />
+      <div class="header-actions">
+        <button class="hdr-btn" id="langToggle" onclick="toggleLang()">EN / हिं</button>
+        <button class="hdr-btn pending" id="syncBtn" onclick="syncAllPending()">Sync (0)</button>
+      </div>
     </div>
   </header>
 
-  <div class="filters" id="categoryFilters"></div>
-  <div class="status-bar" id="countStatus">दिखाए जा रहे उत्पाद: 72 / 72</div>
-  <main class="grid" id="productGrid"></main>
-
-  <nav class="bottom-nav">
-    <div class="nav-item">🌱 उत्पाद</div>
-    <div class="nav-item">🧪 मात्रा</div>
-    <div class="nav-item">🤝 डीलरशिप</div>
-    <div class="nav-item">🌦️ मौसम</div>
-    <div class="nav-item">📍 हाज़िरी</div>
-    <div class="nav-item">🚗 वाहन लॉग</div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="products" onclick="switchTab('products')">72 Products</button>
+    <button class="tab-btn" data-tab="retailers" onclick="switchTab('retailers')">Retailers Details</button>
+    <button class="tab-btn" data-tab="attendance" onclick="switchTab('attendance')">Attendance & Odometer</button>
+    <button class="tab-btn" data-tab="weather" onclick="switchTab('weather')">Weather & Suggestion</button>
+    <button class="tab-btn" data-tab="demos" onclick="switchTab('demos')">Demo Details</button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Sheet Setup</button>
   </nav>
 
-  <script>
-    const WHATSAPP_NUMBER = "919999999999"; // Apna active WhatsApp number yahan daalein
+  <main class="container">
+    <div class="kpi-strip">
+      <div class="kpi-box"><div class="kpi-label">Products Catalog</div><div class="kpi-val">72</div></div>
+      <div class="kpi-box"><div class="kpi-label">Retailers</div><div class="kpi-val" id="kpiRetailers">0</div></div>
+      <div class="kpi-box"><div class="kpi-label">Attendance Logs</div><div class="kpi-val" id="kpiAttendance">0</div></div>
+      <div class="kpi-box"><div class="kpi-label">Total KM Logged</div><div class="kpi-val" id="kpiKm">0 KM</div></div>
+      <div class="kpi-box"><div class="kpi-label">Field Demos</div><div class="kpi-val" id="kpiDemos">0</div></div>
+    </div>
 
-    const CATEGORIES = [
-      { id: "ALL", hi: "सभी (72)", en: "All (72)" },
-      { id: "INSECTICIDE", hi: "कीटनाशक (37)", en: "Insecticide (37)" },
-      { id: "FUNGICIDE", hi: "फफूंदनाशक (16)", en: "Fungicide (16)" },
-      { id: "HERBICIDE", hi: "खरपतवारनाशी (12)", en: "Herbicide (12)" },
-      { id: "PGR", hi: "PGR (4)", en: "PGR (4)" },
-      { id: "BIO-FERTILIZER", hi: "जैव उर्वरक (2)", en: "Bio-Fertilizer (2)" },
-      { id: "BACTERICIDE", hi: "जीवाणुनाशक (1)", en: "Bactericide (1)" }
-    ];
+    <!-- 1. 72 PRODUCTS + DOSAGE -->
+    <section id="panel-products" class="panel active">
+      <div class="search-filter-box">
+        <input type="text" id="productSearch" placeholder="उत्पाद, साल्ट/टेक्निकल, फसल, कीट/रोग या मात्रा (Dosage) खोजें..." oninput="renderProducts()" />
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="status-bar" id="productCountBar"></div>
+      <div class="grid" id="productGrid"></div>
+    </section>
 
-    const PRODUCTS = [
-      { num: 1, cat: "INSECTICIDE", brand: "BIFORIN", tech: "BIFENTHRIN 10% EC", desc: "Broad-spectrum pyrethroid insecticide providing rapid knockdown and long residual protection against sucking and chewing pests like bollworms, whiteflies, leaf folders, stem borers, and termites across cotton, rice, sugarcane, and vegetables.", moa: "Contact and stomach action; modulates voltage-gated sodium channels in insect nerve axons, causing hyperexcitation, paralysis, and rapid death.", dose: "300–400 ml/acre (Termites: 1–2 L/acre)", spray: "Mix 300–400 ml in 200 liters of water per acre and spray uniformly over foliage during early pest infestation." },
-      { num: 2, cat: "INSECTICIDE", brand: "LENTRA-GOLD", tech: "PROFENOFOS 40% + CYPERMETHRIN 4% EC", desc: "Dual-action combination insecticide blending organophosphate and pyrethroid chemistry to deliver fast knockdown and extended control of bollworm complexes, jassids, aphids, thrips, and whiteflies in cotton and vegetable crops.", moa: "Contact and stomach action; inhibits acetylcholinesterase enzyme while disrupting sodium channel gating in insect central and peripheral nervous systems.", dose: "400 ml/acre", spray: "Dilute 400 ml in 200 liters of water per acre and spray evenly across plant canopy when pest activity appears." },
-      { num: 3, cat: "INSECTICIDE", brand: "LUMINA-PRO", tech: "CHLORPYRIFOS 50% + CYPERMETHRIN 5% EC", desc: "Potent broad-spectrum combination insecticide formulated for effective control of caterpillars, bollworms, stem borers, leaf folders, aphids, and soil-dwelling termites across paddy, cotton, pulses, and oilseed crops.", moa: "Contact, stomach, and vapor action; blocks acetylcholinesterase enzyme activity and interferes with nerve sodium channels, causing swift insect paralysis.", dose: "400 ml/acre", spray: "Mix 400 ml in 200 liters of water per acre and apply uniformly on foliage using a knapsack sprayer." },
-      { num: 4, cat: "INSECTICIDE", brand: "TAK-TIKS", tech: "THIAMETHOXAM 12.6% + LAMBDA-CYHALOTHRIN 9.5% ZC", desc: "Advanced micro-encapsulated and suspension concentrate dual insecticide offering rapid knockdown plus prolonged systemic protection against sucking pests and caterpillars in cotton, maize, soybean, chilli, tomato, and groundnut.", moa: "Systemic, contact, and stomach action; binds nicotinic acetylcholine receptors while disrupting sodium channel function for dual nerve impulse failure.", dose: "80 ml/acre", spray: "Dissolve 80 ml in 200 liters of water per acre and spray thoroughly on both upper and lower leaf surfaces." },
-      { num: 5, cat: "INSECTICIDE", brand: "SOFT-LINE", tech: "THIAMETHOXAM 30% FS", desc: "Flowable suspension seed-treatment insecticide that protects germinating seeds and young seedlings against early-season sucking and soil pests including aphids, jassids, whiteflies, thrips, and shoot flies in cotton, maize, and cereals.", moa: "Systemic contact and stomach action; absorbed rapidly by roots and translocated acropetally, agonizing nicotinic acetylcholine receptors in insect nervous systems.", dose: "3–10 ml/kg seed (approx. 100–250 ml/acre)", spray: "Coat required seed quantity uniformly with diluted suspension before sowing; shade-dry treated seeds for 30 minutes prior to planting." },
-      { num: 6, cat: "INSECTICIDE", brand: "GLOBE-X", tech: "DINOTEFURAN 15% + PYMETROZINE 45% WG", desc: "Specialized dual-systemic granular insecticide engineered for superior control of brown planthopper and white-backed planthopper in paddy, offering rapid feeding cessation and extended residual suppression of resistant hopper populations.", moa: "Systemic and translaminar action; disrupts nicotinic acetylcholine receptors and modulates chordotonal stretch receptor organs, immediately stopping insect feeding.", dose: "133 g/acre", spray: "Mix 133 g in 200 liters of water per acre and direct spray toward the base of paddy plants." },
-      { num: 7, cat: "INSECTICIDE", brand: "FUEGO", tech: "METHOXYFENOZIDE 21.8% SC", desc: "Selective insect growth regulator targeting lepidopteran larvae such as pod borers, fruit borers, armyworms, and leaf folders in pulses, cotton, vegetables, and paddy while remaining safe for beneficial pollinators.", moa: "Ingestion-active ecdysone agonist; mimics natural molting hormone, triggering premature, incomplete, and lethal molting within hours of larval feeding.", dose: "200–250 ml/acre", spray: "Dilute 200–250 ml in 200 liters of water per acre and spray at early larval hatching stage." },
-      { num: 8, cat: "INSECTICIDE", brand: "OLFEN", tech: "TOLFENPYRAD 15% EC", desc: "Broad-spectrum contact insecticide effective against difficult sucking and chewing pests including thrips, whiteflies, aphids, jassids, mites, and diamondback moth across chilli, cotton, okra, cabbage, and onion crops.", moa: "Contact action; inhibits mitochondrial complex I electron transport, halting cellular ATP energy production and causing rapid pest immobilization.", dose: "400 ml/acre", spray: "Mix 400 ml in 200 liters of water per acre and ensure thorough coverage of leaves and growing tips." },
-      { num: 9, cat: "INSECTICIDE", brand: "POSTER", tech: "QUINALPHOS 25% EC", desc: "Versatile organophosphate insecticide and acaricide providing reliable control of caterpillars, stem borers, leaf folders, aphids, thrips, and mites across paddy, cotton, groundnut, soybean, and vegetable plantations.", moa: "Contact and stomach action; irreversibly phosphorylates and inhibits acetylcholinesterase enzyme at nerve synapses, leading to continuous nerve firing and death.", dose: "400–600 ml/acre", spray: "Dilute 400–600 ml in 200 liters of water per acre and spray evenly during cool morning or evening hours." },
-      { num: 10, cat: "INSECTICIDE", brand: "REDIXO", tech: "NOVALURON 5.25% + EMAMECTIN BENZOATE 0.9% SC", desc: "Synergistic dual-mode insecticide combining chitin synthesis inhibition with nerve paralysis to eliminate fruit borers, pod borers, diamondback moth, and tobacco caterpillars in tomato, chilli, cabbage, chickpea, and rice.", moa: "Stomach and contact action; inhibits larval chitin formation during molting while activating glutamate-gated chloride channels to paralyze feeding pests.", dose: "350 ml/acre", spray: "Mix 350 ml in 200 liters of water per acre and spray uniformly at initial caterpillar appearance." },
-      { num: 11, cat: "INSECTICIDE", brand: "RENOVIO-XTRA", tech: "EMAMECTIN BENZOATE 1.9% EC", desc: "High-efficacy liquid avermectin insecticide offering fast translaminar penetration and long-lasting control of bollworms, fruit borers, pod borers, and leaf folders in cotton, chilli, brinjal, okra, and pulses.", moa: "Stomach and contact action with translaminar movement; stimulates GABA and glutamate-gated chloride channels, causing irreversible muscle paralysis and feeding cessation.", dose: "170–200 ml/acre", spray: "Dissolve 170–200 ml in 200 liters of water per acre and apply uniformly across infested foliage." },
-      { num: 12, cat: "INSECTICIDE", brand: "RENOVIO-PRIME", tech: "CHLORANTRANILIPROLE 4.3% + ABAMECTIN 1.7% SC", desc: "Premium dual-action insecticide and miticide delivering comprehensive protection against lepidopteran borers, leaf miners, thrips, and phytophagous mites in vegetables, fruits, cotton, and pulses with strong translaminar retention.", moa: "Ingestion and contact action; activates ryanodine receptors to deplete muscle calcium while stimulating GABA-gated chloride channels for complete pest paralysis.", dose: "150–200 ml/acre", spray: "Mix 150–200 ml in 200 liters of water per acre and spray evenly across upper and lower leaves." },
-      { num: 13, cat: "INSECTICIDE", brand: "ZEEMAX", tech: "CHLORANTRANILIPROLE 18.5% SC", desc: "Leading diamide insecticide providing unmatched residual control of stem borers, leaf folders, bollworms, fruit borers, and pod borers in paddy, sugarcane, cotton, vegetables, and pulses with minimal impact on beneficial insects.", moa: "Systemic, translaminar, and ingestion action; activates insect ryanodine receptors, releasing internal calcium stores and causing rapid muscle contraction and paralysis.", dose: "60 ml/acre (Sugarcane: 150 ml/acre)", spray: "Dilute 60 ml in 200 liters of water per acre and spray uniformly at early egg-hatch or larval stage." },
-      { num: 14, cat: "INSECTICIDE", brand: "ZEEMAX-GR", tech: "CHLORANTRANILIPROLE 0.4% GR", desc: "Granular diamide insecticide designed for soil and whorl application to deliver sustained systemic protection against yellow stem borer and leaf folder in paddy as well as early shoot borer in sugarcane.", moa: "Root-systemic and ingestion action; absorbed by plant roots and translocated upward, activating ryanodine receptors to paralyze feeding borer larvae.", dose: "4 kg/acre (Sugarcane: 7.5 kg/acre)", spray: "Broadcast 4 kg granules uniformly in standing shallow water in paddy or apply along sugarcane root zones." },
-      { num: 15, cat: "INSECTICIDE", brand: "AKRON", tech: "FENPYROXIMATE 5% EC", desc: "Specialized contact acaricide delivering rapid knockdown and prolonged residual suppression of all mobile stages of red spider mites, yellow mites, and pink mites in tea, chilli, cotton, okra, and fruit crops.", moa: "Contact and stomach action; inhibits mitochondrial complex I electron transport in mite cells, rapidly halting energy metabolism, feeding, and oviposition.", dose: "200–250 ml/acre", spray: "Mix 200–250 ml in 200 liters of water per acre and thoroughly drench undersides of infested leaves." },
-      { num: 16, cat: "INSECTICIDE", brand: "ATOM", tech: "IMIDACLOPRID 40% + FIPRONIL 40% WG", desc: "High-concentration dual-systemic water-dispersible granule formulation engineered for long-lasting control of white grubs, termites, root-feeding pests, and sucking insects in sugarcane, groundnut, cotton, and vegetable crops.", moa: "Systemic, contact, and ingestion action; blocks nicotinic acetylcholine receptors and GABA-gated chloride channels, producing dual neurological disruption in target pests.", dose: "100–120 g/acre", spray: "Dissolve 100–120 g in 200 liters of water per acre and drench root zones or spray foliage." },
-      { num: 17, cat: "INSECTICIDE", brand: "AURION", tech: "SPINOSAD 45% SC", desc: "Naturally derived spinosyn insecticide offering rapid, broad-spectrum control of bollworms, fruit borers, diamondback moth, and thrips in cotton, chilli, pigeon pea, and cole crops with favorable environmental profile.", moa: "Contact and ingestion action; allosterically activates nicotinic acetylcholine receptors and affects GABA receptors, causing involuntary muscle tremors and paralysis.", dose: "65–80 ml/acre", spray: "Dilute 65–80 ml in 200 liters of water per acre and spray uniformly when larvae or thrips appear." },
-      { num: 18, cat: "INSECTICIDE", brand: "BORAXA", tech: "NOVALURON 5.25% + INDOXACARB 4.5% SC", desc: "Broad-spectrum combination insecticide uniting an insect growth regulator with an oxadiazine nerve blocker to control fruit borers, pod borers, diamondback moth, and caterpillars across tomato, chilli, pigeon pea, and cabbage.", moa: "Stomach and contact action; blocks larval chitin synthesis during molting while inhibiting voltage-gated sodium channels in insect nerve cells.", dose: "330–350 ml/acre", spray: "Mix 330–350 ml in 200 liters of water per acre and spray evenly across foliage at early infestation." },
-      { num: 19, cat: "INSECTICIDE", brand: "DIMO-30", tech: "DIMETHOATE 30% EC", desc: "Classic systemic and contact organophosphate insecticide providing economical control of aphids, jassids, thrips, whiteflies, mites, and shoot flies across cotton, mustard, pulses, vegetables, and orchard crops.", moa: "Systemic and contact action; inhibits acetylcholinesterase enzyme in insect nervous systems, leading to acetylcholine accumulation, hyperactivity, and death.", dose: "300–400 ml/acre", spray: "Dilute 300–400 ml in 200 liters of water per acre and spray thoroughly over affected plant parts." },
-      { num: 20, cat: "INSECTICIDE", brand: "SOFTER", tech: "THIAMETHOXAM 25% WG", desc: "Fast-acting systemic neonicotinoid granular insecticide providing rapid absorption and lasting protection against brown planthoppers, green leafhoppers, whiteflies, aphids, and jassids in paddy, cotton, okra, mango, and wheat.", moa: "Systemic, contact, and stomach action; binds selectively to postsynaptic nicotinic acetylcholine receptors, disrupting nerve signal transmission and stopping feeding.", dose: "40–80 g/acre", spray: "Dissolve 40–80 g in 200 liters of water per acre and spray uniformly across crop foliage." },
-      { num: 21, cat: "INSECTICIDE", brand: "BOXEN", tech: "FIPRONIL 4% + THIAMETHOXAM 4% SC", desc: "Dual-action systemic and contact suspension concentrate formulated to combat stem borers, leaf folders, brown planthoppers, whiteflies, and thrips in paddy, cotton, and vegetable crops with extended residual activity.", moa: "Systemic, contact, and ingestion action; blocks GABA-regulated chloride channels and agonizes nicotinic acetylcholine receptors for comprehensive pest paralysis.", dose: "350–400 ml/acre", spray: "Mix 350–400 ml in 200 liters of water per acre and apply uniformly across foliage and plant bases." },
-      { num: 22, cat: "INSECTICIDE", brand: "ODANTO-KILL", tech: "FIPRONIL 5% SC", desc: "Broad-spectrum phenylpyrazole insecticide providing reliable control of stem borers, brown planthoppers, gall midge, thrips, diamondback moth, and early shoot borers across paddy, sugarcane, chilli, cabbage, and cotton.", moa: "Contact and ingestion action with moderate systemic movement; blocks GABA-gated and glutamate-gated chloride channels, causing central nervous system hyperexcitation.", dose: "400–600 ml/acre", spray: "Dilute 400–600 ml in 200 liters of water per acre and spray evenly over crop canopy." },
-      { num: 23, cat: "INSECTICIDE", brand: "XENOKILL", tech: "THIAMETHOXAM 0.9% + FIPRONIL 0.2% GR", desc: "Dual-active soil-applied granular insecticide specifically developed to protect sugarcane, groundnut, and paddy against white grubs, termites, early shoot borers, and root-damaging insects while promoting vigorous root growth.", moa: "Root-systemic, contact, and stomach action; disrupts nicotinic acetylcholine receptors and GABA chloride channels in soil and foliage-feeding insects.", dose: "5–6 kg/acre", spray: "Apply 5–6 kg granules evenly in furrows or near root zones followed by light irrigation." },
-      { num: 24, cat: "INSECTICIDE", brand: "TERMICURE", tech: "CHLORPYRIPHOS 20% EC", desc: "Dependable broad-spectrum organophosphate insecticide widely used for soil and foliar protection against termites, white grubs, cutworms, stem borers, and sucking pests in wheat, sugarcane, groundnut, paddy, and cotton.", moa: "Contact, stomach, and fumigant action; inhibits acetylcholinesterase enzyme at nerve junctions, causing rapid paralysis and mortality of soil and foliar pests.", dose: "1–2 L/acre (Foliar: 500 ml/acre)", spray: "Mix 1–2 liters in 200–400 liters of water per acre for soil drenching, or 500 ml for foliar spray." },
-      { num: 25, cat: "INSECTICIDE", brand: "CORSA", tech: "ALPHACYPERMETHRIN 10% SC", desc: "Suspension concentrate synthetic pyrethroid offering strong contact knockdown and residual protection against bollworms, spotted bollworms, fruit borers, and leaf-eating caterpillars in cotton, brinjal, okra, and pulses.", moa: "Contact and stomach action; keeps voltage-gated sodium channels open in insect neurons, causing repetitive nerve discharges, paralysis, and death.", dose: "100–120 ml/acre", spray: "Dilute 100–120 ml in 200 liters of water per acre and spray evenly across foliage at pest onset." },
-      { num: 26, cat: "INSECTICIDE", brand: "XENOMA", tech: "INDOXACARB 14.5% SC", desc: "Oxadiazine insecticide providing potent control of bollworms, fruit borers, pod borers, diamondback moth, and tobacco caterpillars in cotton, pigeon pea, tomato, chilli, and cabbage with rapid feeding cessation.", moa: "Stomach and contact action; bio-activated inside insects to block voltage-gated sodium channels, halting nerve impulses and causing rapid paralysis.", dose: "150–200 ml/acre", spray: "Mix 150–200 ml in 200 liters of water per acre and apply uniformly when young larvae appear." },
-      { num: 27, cat: "INSECTICIDE", brand: "AMEKA", tech: "EMAMECTIN BENZOATE 5% SG", desc: "Water-soluble granular avermectin insecticide delivering superior translaminar activity and long-lasting control of bollworms, fruit and shoot borers, pod borers, and diamondback moth across cotton, vegetables, pulses, and grapes.", moa: "Ingestion and contact action with translaminar movement; stimulates GABA and glutamate-gated chloride channels, irreversibly paralyzing larval muscles within hours.", dose: "80–100 g/acre", spray: "Dissolve 80–100 g in 200 liters of water per acre and spray thoroughly over crop foliage." },
-      { num: 28, cat: "INSECTICIDE", brand: "HELINOX-4GR", tech: "CARTAP HYDROCHLORIDE 4% GR", desc: "Granular nereistoxin-analog insecticide formulated for paddy and sugarcane to provide effective systemic control of yellow stem borer, leaf folder, whorl maggot, and early shoot borer without harming beneficial predators.", moa: "Systemic, contact, and stomach action; converts to nereistoxin and blocks nicotinic acetylcholine receptors at insect neuromuscular junctions, causing paralysis.", dose: "7.5–10 kg/acre", spray: "Broadcast 7.5–10 kg granules uniformly in paddy fields with 2–3 cm standing water." },
-      { num: 29, cat: "BACTERICIDE", brand: "BACTOMYCIN", tech: "STREPTOMYCIN SULPHATE 90% + TETRACYCLINE HYDROCHLORIDE 10% SP", desc: "Systemic agricultural bactericide combining two broad-spectrum antibiotics to prevent and cure bacterial leaf blight, bacterial leaf streak, black arm, angular leaf spot, and citrus canker in paddy, cotton, citrus, and vegetables.", moa: "Systemic bacteriostatic and bactericidal action; binds to 30S bacterial ribosomal subunits, inhibiting protein synthesis and halting bacterial multiplication.", dose: "12–24 g/acre (6 g per 50–100 L water)", spray: "Dissolve 12–24 g in 200 liters of water per acre and spray thoroughly at first disease symptoms." },
-      { num: 30, cat: "INSECTICIDE", brand: "ENDI-GO", tech: "ACEPHATE 50% + IMIDACLOPRID 1.8% SP", desc: "Soluble powder dual-systemic insecticide engineered to control complex sucking and chewing pests including jassids, aphids, thrips, whiteflies, and bollworms in cotton, chillies, and vegetable crops.", moa: "Systemic and contact action; inhibits acetylcholinesterase enzyme while agonizing nicotinic acetylcholine receptors for two-way nervous system disruption.", dose: "400 g/acre", spray: "Dissolve 400 g in 200 liters of water per acre and spray uniformly over both leaf surfaces." },
-      { num: 31, cat: "INSECTICIDE", brand: "CONVEX", tech: "CHLORPYRIFOS 35% + FIPRONIL 3.5% EC", desc: "High-potency combination insecticide offering broad-spectrum knockdown and residual control of stem borers, leaf folders, termites, white grubs, and root-feeding pests in paddy, sugarcane, cotton, and groundnut.", moa: "Contact, stomach, and vapor action; inhibits acetylcholinesterase enzyme while blocking GABA-regulated chloride channels in insect central nervous systems.", dose: "400–500 ml/acre", spray: "Dilute 400–500 ml in 200 liters of water per acre and spray foliage or drench root zones." },
-      { num: 32, cat: "INSECTICIDE", brand: "KORTEX", tech: "LAMBDA-CYHALOTHRIN 5% EC", desc: "Fast-acting synthetic pyrethroid insecticide providing broad-spectrum knockdown and repellent protection against bollworms, jassids, thrips, shoot and fruit borers, stem borers, and leaf folders in cotton, paddy, and vegetables.", moa: "Contact and stomach action; disrupts voltage-gated sodium channels in insect nerve membranes, causing rapid hyperexcitation, paralysis, and death.", dose: "160–200 ml/acre", spray: "Mix 160–200 ml in 200 liters of water per acre and apply uniformly across infested foliage." },
-      { num: 33, cat: "INSECTICIDE", brand: "HELINOX-SUPER", tech: "CARTAP HYDROCHLORIDE 75% SG", desc: "High-concentration water-soluble granular insecticide offering quick absorption and extended control of yellow stem borer, leaf folder, and diamondback moth in paddy and cole crops with strong rainfastness.", moa: "Systemic, contact, and stomach action; blocks nicotinic acetylcholine receptor ion channels in the insect central nervous system, causing paralysis and starvation.", dose: "170–200 g/acre", spray: "Dissolve 170–200 g in 200 liters of water per acre and spray uniformly over plant canopy." },
-      { num: 34, cat: "INSECTICIDE", brand: "ROTEX", tech: "EMAMECTIN BENZOATE 1.5% + FIPRONIL 3.5% SC", desc: "Synergistic liquid combination targeting both chewing caterpillars and sucking thrips simultaneously in chilli, cotton, cabbage, and tomato, delivering rapid translaminar knockdown and extended residual crop protection.", moa: "Contact, ingestion, and translaminar action; activates GABA and glutamate-gated chloride channels while blocking GABA-regulated chloride channels for dual paralysis.", dose: "200–300 ml/acre", spray: "Mix 200–300 ml in 200 liters of water per acre and spray evenly across foliage and flowers." },
-      { num: 35, cat: "INSECTICIDE", brand: "ROXAWIN-GR", tech: "IMIDACLOPRID 0.3% GR", desc: "Granular systemic neonicotinoid insecticide formulated for soil application in paddy, sugarcane, and vegetables to control brown planthopper, white-backed planthopper, termites, and early-season root and sucking pests.", moa: "Root-systemic and ingestion action; absorbed by roots and transported upward, binding nicotinic acetylcholine receptors to disrupt insect nerve transmission.", dose: "6 kg/acre", spray: "Broadcast 6 kg granules uniformly in standing water in paddy or incorporate near crop root zones." },
-      { num: 36, cat: "INSECTICIDE", brand: "HELINOX-SP", tech: "CARTAP HYDROCHLORIDE 50% SP", desc: "Water-soluble powder insecticide providing reliable systemic and contact control of stem borers, leaf folders, whorl maggots, and diamondback moth in paddy, cabbage, and cauliflower with gentle crop safety.", moa: "Systemic, contact, and stomach action; acts as a nereistoxin analog that blocks postsynaptic nicotinic acetylcholine receptors, paralyzing feeding insects.", dose: "400 g/acre", spray: "Dissolve 400 g in 200 liters of water per acre and spray thoroughly over affected leaves and stems." },
-      { num: 37, cat: "INSECTICIDE", brand: "ORZIN", tech: "DINOTEFURAN 20% SG", desc: "Third-generation super-systemic neonicotinoid granule offering ultra-fast root and leaf uptake to control brown planthopper, whiteflies, jassids, aphids, and thrips in paddy, cotton, okra, and cucurbits.", moa: "Systemic and translaminar action; agonizes insect nicotinic acetylcholine receptors, causing immediate feeding cessation, tremors, and mortality.", dose: "60–100 g/acre", spray: "Dissolve 60–100 g in 200 liters of water per acre and spray evenly across foliage and plant bases." },
-      { num: 38, cat: "INSECTICIDE", brand: "HEXY-PRO", tech: "PROPARGITE 42% + HEXYTHIAZOX 2% EC", desc: "Dual-action miticide combining rapid adult knockdown with long-lasting ovicidal and larvicidal activity to break the complete life cycle of red spider mites and yellow mites in tea, chilli, apple, and okra.", moa: "Contact and vapor action; inhibits mitochondrial ATP synthase in adult mites while disrupting chitin deposition in mite eggs and nymphs.", dose: "250–300 ml/acre", spray: "Mix 250–300 ml in 200 liters of water per acre and spray thoroughly covering leaf undersides." },
-      { num: 39, cat: "FUNGICIDE", brand: "ALLESTA", tech: "AZOXYSTROBIN 20% + THIFLUZAMIDE 15% SC", desc: "Specialized dual-systemic fungicide formulated for paddy and potato to deliver curative and protective control against sheath blight, blast, neck blast, and black scurf while enhancing green leaf retention.", moa: "Systemic and translaminar action; inhibits mitochondrial respiration at Qo site (Complex III) and blocks succinate dehydrogenase (Complex II) in fungal cells.", dose: "150–200 ml/acre", spray: "Dilute 150–200 ml in 200 liters of water per acre and spray uniformly at booting or disease onset." },
-      { num: 40, cat: "FUNGICIDE", brand: "ZINNI-GOLD", tech: "AZOXYSTROBIN 4.8% + CHLOROTHALONIL 40% SC", desc: "Broad-spectrum systemic and multi-site contact fungicide providing strong preventative and curative control of early blight, late blight, downy mildew, leaf spot, and anthracnose in tomato, potato, chilli, and cucurbits.", moa: "Systemic and multi-site contact action; blocks fungal mitochondrial electron transport while inactivating thiol-dependent enzymes to prevent spore germination.", dose: "600–800 ml/acre", spray: "Mix 600–800 ml in 200 liters of water per acre and spray preventatively at 10–14 day intervals." },
-      { num: 41, cat: "FUNGICIDE", brand: "CONNECT-M", tech: "HEXACONAZOLE 5% + VALIDAMYCIN 2.5% SC", desc: "Synergistic combination of a systemic triazole fungicide and an aminoglycoside antibiotic engineered specifically to halt sheath blight, false smut, and banded leaf and sheath blight in paddy and maize.", moa: "Systemic and contact action; inhibits fungal ergosterol biosynthesis (demethylation) while blocking trehalase enzyme activity to stop hyphal growth.", dose: "400 ml/acre", spray: "Dilute 400 ml in 200 liters of water per acre and direct spray toward the lower crop canopy." },
-      { num: 42, cat: "FUNGICIDE", brand: "CONNECT-R", tech: "HEXACONAZOLE 5% SC", desc: "Reliable systemic triazole fungicide offering protective, curative, and eradicant control of sheath blight, powdery mildew, rust, tikka leaf spot, and scab across paddy, groundnut, mango, grapes, and vegetables.", moa: "Systemic action with upward xylem translocation; inhibits C14-demethylase in fungal ergosterol biosynthesis, disrupting cell membrane integrity.", dose: "400 ml/acre", spray: "Mix 400 ml in 200 liters of water per acre and spray evenly at the earliest sign of infection." },
-      { num: 43, cat: "FUNGICIDE", brand: "ARIZOCIN", tech: "ISOPROTHIOLANE 40% EC", desc: "Targeted systemic blast fungicide for paddy providing both preventative and curative protection against leaf blast and neck blast while stimulating root vigor and healthy panicle emergence.", moa: "Systemic action via leaf and root absorption; inhibits fungal phospholipid methylation and cell wall penetration, preventing appressorial infection.", dose: "300 ml/acre", spray: "Dilute 300 ml in 200 liters of water per acre and spray at tillering and panicle initiation stages." },
-      { num: 44, cat: "FUNGICIDE", brand: "ZOXIEL-TOP", tech: "AZOXYSTROBIN 18.2% + DIFENOCONAZOLE 11.4% SC", desc: "Premium broad-spectrum dual-systemic fungicide offering long-lasting protective and curative control of anthracnose, powdery mildew, early blight, rust, sheath blight, and leaf spot across chilli, tomato, paddy, maize, and fruits.", moa: "Systemic and translaminar action; blocks mitochondrial respiration (QoI) and inhibits sterol demethylation (DMI), halting spore germination and mycelial growth.", dose: "200 ml/acre", spray: "Mix 200 ml in 200 liters of water per acre and spray uniformly across foliage before severe disease spread." },
-      { num: 45, cat: "FUNGICIDE", brand: "GEOLIN", tech: "SULPHUR 40% SC", desc: "Flowable liquid micronized sulphur fungicide and nutrient supplement delivering rapid contact and vapor control against powdery mildew, scab, and mites in grapes, mango, pulses, cumin, and vegetables.", moa: "Contact and vapor action; disrupts fungal mitochondrial electron transport and cellular respiration while supplying plant-available elemental sulphur.", dose: "500–600 ml/acre", spray: "Dilute 500–600 ml in 200 liters of water per acre and spray during mild temperatures, avoiding midday heat." },
-      { num: 46, cat: "FUNGICIDE", brand: "GREENER", tech: "SULPHUR 80% WDG", desc: "Dust-free water-dispersible granular sulphur providing triple benefits as a contact fungicide against powdery mildew, a miticide, and an essential sulphur fertilizer across pulses, oilseeds, grapes, and vegetables.", moa: "Contact and vapor action; interferes with fungal cellular respiration and thiol enzymes while releasing available sulphate for chlorophyll synthesis.", dose: "750–1000 g/acre", spray: "Dissolve 750–1000 g in 200 liters of water per acre and spray uniformly over foliage." },
-      { num: 47, cat: "FUNGICIDE", brand: "FOLIGROW", tech: "PROPICONAZOLE 10.7% + TRICYCLAZOLE 34.2% SE", desc: "Specialized dual-systemic suspo-emulsion fungicide engineered for comprehensive protection of paddy against leaf blast, neck blast, sheath blight, and grain discoloration, improving grain filling and yield quality.", moa: "Systemic action; inhibits fungal melanin biosynthesis to prevent appressorial penetration while blocking ergosterol demethylation to stop mycelial growth.", dose: "200 ml/acre", spray: "Mix 200 ml in 200 liters of water per acre and spray at booting and early flowering stages." },
-      { num: 48, cat: "FUNGICIDE", brand: "BOXER-MAIN", tech: "PROPICONAZOLE 13.9% + DIFENOCONAZOLE 13.9% EC", desc: "Dual-triazole systemic fungicide delivering broad-spectrum protective and curative control of sheath blight, dirty panicle, rust, leaf spot, and powdery mildew across paddy, wheat, soybean, groundnut, and vegetables.", moa: "Systemic action with rapid absorption; dual inhibition of C14-demethylase enzyme in fungal sterol biosynthesis, collapsing fungal cell membranes.", dose: "150–200 ml/acre", spray: "Dilute 150–200 ml in 200 liters of water per acre and apply uniformly at initial symptom appearance." },
-      { num: 49, cat: "FUNGICIDE", brand: "SOLFINA", tech: "TEBUCONAZOLE 10% + SULPHUR 65% WG", desc: "Water-dispersible granular combination pairing systemic triazole activity with multi-site sulphur action to control powdery mildew, fruit rot, tikka leaf spot, and pod blight in chilli, soybean, groundnut, and pulses.", moa: "Systemic and contact vapor action; inhibits fungal ergosterol biosynthesis while disrupting mitochondrial respiration and supplying vital sulphur nutrition.", dose: "500 g/acre", spray: "Dissolve 500 g in 200 liters of water per acre and spray evenly across plant foliage." },
-      { num: 50, cat: "FUNGICIDE", brand: "LAREN-75", tech: "CARBENDAZIM 12% + MANCOZEB 63% WP", desc: "Trusted systemic and contact combination fungicide providing broad-spectrum preventative and curative control of blast, sheath blight, early and late blight, leaf spot, and anthracnose across paddy, potato, tomato, and groundnut.", moa: "Systemic and multi-site contact action; inhibits fungal beta-tubulin assembly during mitosis while inactivating sulfhydryl enzymes in spores.", dose: "400–600 g/acre", spray: "Mix 400–600 g in 200 liters of water per acre into a smooth slurry and spray uniformly." },
-      { num: 51, cat: "FUNGICIDE", brand: "AVENIX", tech: "THIOPHANATE METHYL 70% WP", desc: "Broad-spectrum systemic benzimidazole fungicide used as a foliar spray, seed treatment, or soil drench to control scab, anthracnose, powdery mildew, wilt, and root rot across fruits, vegetables, pulses, and cereals.", moa: "Systemic action; converts into carbendazim inside plant tissues and binds beta-tubulin, blocking fungal nuclear division and mycelial elongation.", dose: "250–300 g/acre", spray: "Dissolve 250–300 g in 200 liters of water per acre and apply as foliar spray or root drench." },
-      { num: 52, cat: "FUNGICIDE", brand: "GLOSSIN", tech: "THIFLUZAMIDE 15% + DIFENOCONAZOLE 20% SC", desc: "Advanced dual-systemic fungicide offering long-lasting protective and curative control of sheath blight, dirty panicle, and leaf spots in paddy as well as blight and anthracnose in vegetable crops.", moa: "Systemic and translaminar action; inhibits fungal succinate dehydrogenase (Complex II) respiration and blocks sterol C14-demethylation in cell membranes.", dose: "150–200 ml/acre", spray: "Dilute 150–200 ml in 200 liters of water per acre and spray thoroughly toward lower plant stems." },
-      { num: 53, cat: "FUNGICIDE", brand: "HILAXY", tech: "AZOXYSTROBIN 11% + TEBUCONAZOLE 18.3% SC", desc: "High-performance dual-systemic fungicide delivering broad-spectrum protection and phytotonic greening against fruit rot, powdery mildew, dieback, sheath blight, yellow rust, and purple blotch in chilli, paddy, wheat, and onion.", moa: "Systemic and translaminar action; inhibits mitochondrial Qo respiration and fungal ergosterol biosynthesis, stopping spore germination and lesion expansion.", dose: "250–300 ml/acre", spray: "Mix 250–300 ml in 200 liters of water per acre and spray uniformly across leaves and fruits." },
-      { num: 54, cat: "FUNGICIDE", brand: "KORTEXA", tech: "HEXACONAZOLE 4% + CARBENDAZIM 16% SC", desc: "Dual-systemic liquid fungicide combining triazole and benzimidazole modes of action to effectively control sheath blight, blast, powdery mildew, and leaf spots in paddy, groundnut, grapes, and pulse crops.", moa: "Systemic action; inhibits fungal sterol demethylation and blocks beta-tubulin polymerization during cell division for comprehensive curative control.", dose: "300–400 ml/acre", spray: "Dilute 300–400 ml in 200 liters of water per acre and apply uniformly at early disease onset." },
-      { num: 55, cat: "HERBICIDE", brand: "TANNEX-41", tech: "GLYPHOSATE 41% SL", desc: "Non-selective, systemic post-emergence liquid herbicide providing complete root-to-shoot eradication of annual and perennial grasses, broadleaf weeds, and sedges in non-crop areas, bunds, orchards, and pre-planting fields.", moa: "Systemic foliar-absorbed action; inhibits EPSPS enzyme in the shikimic acid pathway, halting aromatic amino acid and protein synthesis throughout weeds.", dose: "1.0–1.5 L/acre", spray: "Mix 1.0–1.5 liters in 200 liters of clean water per acre and spray actively growing weeds using a flat-fan nozzle." },
-      { num: 56, cat: "HERBICIDE", brand: "SIDHVIRA-85", tech: "PYROXASULFONE 85% WG", desc: "Selective pre-emergence granular herbicide engineered for wheat, maize, and soybean to deliver extended residual control of tough annual grasses like Phalaris minor along with small-seeded broadleaf weeds.", moa: "Soil-applied root and shoot uptake; inhibits very-long-chain fatty acid (VLCFA) elongase enzymes, preventing cell division and seedling emergence.", dose: "60 g/acre", spray: "Dissolve 60 g in 200 liters of water per acre and spray uniformly on moist soil within 0–3 days of sowing." },
-      { num: 57, cat: "HERBICIDE", brand: "TRACE-50", tech: "PRETILACHLOR 50% EC", desc: "Selective pre-emergence emulsifiable concentrate herbicide widely used in transplanted paddy to control annual grasses, sedges, and broadleaf weeds including Echinochloa species and Cyperus difformis without harming rice seedlings.", moa: "Selective pre-emergence shoot and root absorption; inhibits very-long-chain fatty acid synthesis and cell division in germinating weed seedlings.", dose: "500–600 ml/acre", spray: "Mix 500–600 ml in 200 liters of water (or broadcast mixed with sand) within 3–4 days after transplanting." },
-      { num: 58, cat: "HERBICIDE", brand: "TRACE-PLUS", tech: "PRETILACHLOR 37% EW", desc: "Water-based emulsion-in-water pre-emergence paddy herbicide offering superior crop safety, reduced odor, and reliable residual suppression of annual grasses, sedges, and broadleaf weeds in transplanted rice fields.", moa: "Selective pre-emergence shoot uptake; blocks very-long-chain fatty acid elongation and protein synthesis in emerging weed coleoptiles.", dose: "600 ml/acre", spray: "Apply 600 ml per acre mixed with sand or in 200 liters of water within 0–5 days after transplanting." },
-      { num: 59, cat: "HERBICIDE", brand: "PREECURE", tech: "PENDIMETHALIN 30% EC", desc: "Versatile selective pre-emergence herbicide providing long-lasting control of annual grasses and broadleaf weeds across wheat, cotton, soybean, groundnut, chilli, onion, and pulse crops when applied right after sowing.", moa: "Selective root and coleoptile uptake; inhibits microtubule assembly during mitosis, arresting cell division and root elongation in germinating weeds.", dose: "1.0–1.3 L/acre", spray: "Dilute 1.0–1.3 liters in 200 liters of water per acre and spray evenly over moist soil before weed emergence." },
-      { num: 60, cat: "HERBICIDE", brand: "EMESHA", tech: "IMAZETHAPYR 10% SL", desc: "Selective early post-emergence systemic herbicide for soybean, groundnut, cluster bean, and red gram that effectively eliminates annual grasses, sedges, and broadleaf weeds with residual soil activity.", moa: "Systemic foliar and root absorption; inhibits acetolactate synthase (ALS) enzyme, halting branched-chain amino acid synthesis and stopping weed growth.", dose: "400 ml/acre", spray: "Mix 400 ml in 200 liters of water per acre and spray when weeds are at the 2–4 leaf stage." },
-      { num: 61, cat: "HERBICIDE", brand: "ROXX-10", tech: "FENOXAPROP-P-ETHYL 10% EC", desc: "Selective post-emergence grass herbicide for soybean, cotton, black gram, green gram, and onion providing reliable control of narrow-leaf grassy weeds such as Echinochloa, Digitaria, and Eleusine species.", moa: "Systemic foliar absorption; inhibits acetyl-CoA carboxylase (ACCase) enzyme in grass meristems, blocking fatty acid synthesis and killing growing points.", dose: "300–400 ml/acre", spray: "Dilute 300–400 ml in 200 liters of water per acre and spray at 2–4 leaf stage of grassy weeds." },
-      { num: 62, cat: "HERBICIDE", brand: "CLEAR-OUT", tech: "PARAQUAT DICHLORIDE 24% SL", desc: "Fast-acting non-selective contact herbicide delivering rapid desiccation of green weed foliage within hours in orchards, plantations, potato haulms, bunds, and stale seedbeds without leaving biologically active soil residues.", moa: "Non-selective contact action; diverts electrons from Photosystem I to generate superoxide radicals, rapidly destroying plant cell membranes in sunlight.", dose: "800–1000 ml/acre", spray: "Mix 800–1000 ml in 200 liters of clean water per acre and spray actively growing weeds using a protective shield." },
-      { num: 63, cat: "HERBICIDE", brand: "VERSA", tech: "2,4-D AMINE SALT 58% SL", desc: "Selective systemic post-emergence herbicide engineered to eliminate broadleaf weeds and sedges in wheat, maize, sorghum, sugarcane, and aquatic areas without injuring narrow-leaf cereal crops.", moa: "Systemic foliar and root uptake; mimics natural auxin (indoleacetic acid), causing uncontrolled cell elongation, vascular distortion, and weed death.", dose: "400–600 ml/acre", spray: "Dilute 400–600 ml in 200 liters of water per acre and spray at 25–35 days after sowing." },
-      { num: 64, cat: "HERBICIDE", brand: "ARTIKA", tech: "METRIBUZIN 70% WP", desc: "Selective pre- and early post-emergence triazinone herbicide providing strong control of Phalaris minor and broadleaf weeds in wheat, potato, tomato, soybean, and sugarcane with extended soil residual activity.", moa: "Systemic root and leaf absorption; inhibits photosynthetic electron transport at Photosystem II, causing chlorosis, necrosis, and weed mortality.", dose: "100–200 g/acre (Sugarcane: 400–600 g/acre)", spray: "Dissolve 100–200 g in 200 liters of water per acre and spray evenly on moist soil or early weeds." },
-      { num: 65, cat: "HERBICIDE", brand: "BISPODIUM", tech: "BISPYRIBAC SODIUM 10% SC", desc: "Selective post-emergence systemic herbicide for nursery, direct-seeded, and transplanted paddy that controls major grasses (Echinochloa), sedges, and broadleaf weeds with wide application window and excellent rice crop safety.", moa: "Systemic foliar uptake; inhibits acetolactate synthase (ALS) enzyme in susceptible weeds, halting branched-chain amino acid production and meristem growth.", dose: "80–100 ml/acre", spray: "Mix 80–100 ml in 150–200 liters of water per acre after draining standing water; re-flood after 2–3 days." },
-      { num: 66, cat: "HERBICIDE", brand: "TANNEX-71 SG", tech: "AMMONIUM SALT OF GLYPHOSATE 71% SG", desc: "High-concentration water-soluble granular non-selective systemic herbicide offering convenient handling and complete eradication of deep-rooted perennial and annual weeds along bunds, orchards, tea gardens, and fallow land.", moa: "Systemic foliar absorption; translocates to roots and rhizomes, inhibiting EPSPS enzyme to block essential aromatic amino acid biosynthesis.", dose: "600–800 g/acre", spray: "Dissolve 600–800 g in 200 liters of clean water per acre and spray green weed foliage uniformly." },
-      { num: 67, cat: "PGR", brand: "GREENEX-SUPER", tech: "HUMIC ACID 98%", desc: "Concentrated organic potassium humate soil conditioner and plant growth promoter that enhances soil structure, nutrient chelation, root hair proliferation, microbial activity, and drought tolerance across all field and horticultural crops.", moa: "Biostimulant and soil conditioning action; chelates soil micronutrients for improved root uptake while stimulating root cell respiration and enzyme activity.", dose: "500–1000 g/acre (Foliar: 200–250 g/acre)", spray: "Dissolve 500–1000 g in 200 liters of water per acre for soil drenching/drip, or 250 g for foliar spray." },
-      { num: 68, cat: "PGR", brand: "PERRY-GIB", tech: "GIBBERELLIC ACID 0.001% L", desc: "Liquid plant growth regulator containing bioactive gibberellins that stimulate cell division, stem elongation, uniform flowering, fruit setting, and fruit size enlargement across cotton, paddy, grapes, vegetables, and orchard crops.", moa: "Hormonal growth regulation; activates alpha-amylase and hydrolytic enzymes, promoting rapid cell elongation, internode growth, and mobilization of stored nutrients.", dose: "180–250 ml/acre", spray: "Dilute 180–250 ml in 200 liters of water per acre and spray during vegetative, flowering, or fruit-set stages." },
-      { num: 69, cat: "PGR", brand: "TRETA", tech: "TRIACONTANOL EW 0.1% MIN.", desc: "Natural long-chain aliphatic alcohol emulsion plant growth promoter that boosts photosynthesis, chlorophyll synthesis, nutrient uptake, flowering, and marketable yield across paddy, cotton, chillies, tomato, groundnut, and fruits.", moa: "Metabolic growth stimulation; upregulates photosynthetic genes, enhances RuBisCO enzyme activity, and increases stomatal conductance and dry matter accumulation.", dose: "100–200 ml/acre", spray: "Mix 100–200 ml in 200 liters of water per acre and spray at active vegetative and pre-flowering stages." },
-      { num: 70, cat: "PGR", brand: "DROPIXA-80", tech: "SILICONE BASED SUPER SPREADER", desc: "Non-ionic organosilicone surfactant and super-spreader adjuvant that dramatically lowers spray droplet surface tension, enabling rapid leaf spreading, stomatal penetration, and rainfastness for pesticides and foliar nutrients.", moa: "Physical surfactant action; reduces liquid surface tension below critical wetting thresholds for instant leaf coverage and cuticular stomatal infiltration.", dose: "50–100 ml/acre (0.25–0.5 ml/L water)", spray: "Add 50–100 ml into 200 liters of prepared pesticide or nutrient spray tank solution right before spraying." },
-      { num: 71, cat: "BIO-FERTILIZER", brand: "VIGOR-UP", tech: "BIO-STIMULANT", desc: "Organic bioactive plant growth stimulant enriched with amino acids, seaweed extracts, and natural vitamins to boost vegetative vigor, flowering retention, abiotic stress recovery, and overall crop productivity across all crops.", moa: "Physiological biostimulation; enhances endogenous phytohormone synthesis, chlorophyll formation, protein metabolism, and antioxidant defense against heat or drought stress.", dose: "250–400 ml/acre", spray: "Dilute 250–400 ml in 200 liters of water per acre and spray uniformly during active growth and flowering." },
-      { num: 72, cat: "BIO-FERTILIZER", brand: "NOVORHYZA", tech: "VESICULAR ARBUSCULAR MYCORRHIZA", desc: "Beneficial endomycorrhizal bio-fertilizer that colonizes plant roots to expand effective root surface area, unlocking fixed soil phosphorus, zinc, and moisture while improving drought resilience and crop establishment.", moa: "Symbiotic fungal colonization; forms arbuscules and extraradical hyphae that solubilize and transport immobile soil phosphorus and micronutrients into host roots.", dose: "4–5 kg/acre", spray: "Mix 4–5 kg with moist soil, compost, or basal fertilizer and apply near root zones at sowing or transplanting." }
-    ];
+    <!-- 2. RETAILERS COMPLETE DETAILS -->
+    <section id="panel-retailers" class="panel">
+      <div class="form-card">
+        <h3>Retailer / Dealership Details</h3>
+        <p class="form-sub">Name, GST, License, PAN, Aadhaar, Mobile, Total Business Value, Market, District और State दर्ज करें।</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Retailer / Firm Name *</label>
+            <input type="text" id="retName" placeholder="दुकान / रिटेलर का नाम" />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" id="retMobile" placeholder="10 अंकों का मोबाइल नंबर" />
+          </div>
+          <div class="form-group">
+            <label>GST Number</label>
+            <input type="text" id="retGst" placeholder="उदा. 06AAACS1234F1Z5" />
+          </div>
+          <div class="form-group">
+            <label>License Number</label>
+            <input type="text" id="retLicense" placeholder="उर्वरक / कीटनाशी लाइसेंस नंबर" />
+          </div>
+          <div class="form-group">
+            <label>PAN Card Number</label>
+            <input type="text" id="retPan" placeholder="उदा. ABCDE1234F" />
+          </div>
+          <div class="form-group">
+            <label>Aadhaar Card Number</label>
+            <input type="text" id="retAadhaar" placeholder="12 अंकों का आधार नंबर" />
+          </div>
+          <div class="form-group">
+            <label>Total Business Value (₹)</label>
+            <input type="number" id="retBusinessVal" placeholder="कुल कारोबार मूल्य (₹)" />
+          </div>
+          <div class="form-group">
+            <label>Market Name</label>
+            <input type="text" id="retMarket" placeholder="मंडी / बाज़ार का नाम" />
+          </div>
+          <div class="form-group">
+            <label>District</label>
+            <input type="text" id="retDistrict" placeholder="ज़िला" />
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input type="text" id="retState" placeholder="राज्य" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addRetailer()">Save Retailer</button>
+        </div>
+      </div>
 
-    let activeCat = "ALL";
-    let lang = "hi";
+      <div class="search-filter-box">
+        <input type="text" id="retailerSearch" placeholder="रिटेलर नाम, मोबाइल, GST, लाइसेंस, मार्केट या ज़िले से खोजें..." oninput="renderRetailers()" />
+      </div>
+      <div id="retailerList"></div>
+    </section>
 
-    const filtersEl = document.getElementById("categoryFilters");
-    const gridEl = document.getElementById("productGrid");
-    const statusEl = document.getElementById("countStatus");
-    const searchEl = document.getElementById("searchInput");
-    const langBtn = document.getElementById("langToggle");
-
-    function renderFilters() {
-      filtersEl.innerHTML = CATEGORIES.map(c => `
-        <button type="button" class="chip ${activeCat === c.id ? "active" : ""}" data-cat="${c.id}">
-          ${lang === "hi" ? c.hi : c.en}
-        </button>
-      `).join("");
-
-      filtersEl.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeCat = btn.dataset.cat;
-          renderFilters();
-          renderProducts();
-        });
-      });
-    }
-
-    function renderProducts() {
-      const q = searchEl.value.trim().toLowerCase();
-      const filtered = PRODUCTS.filter(p => {
-        const matchCat = activeCat === "ALL" || p.cat === activeCat;
-        const matchText = !q || [p.brand, p.tech, p.cat, p.desc, p.dose, p.spray]
-          .some(v => v.toLowerCase().includes(q));
-        return matchCat && matchText;
-      });
-
-      statusEl.textContent = lang === "hi"
-        ? `दिखाए जा रहे उत्पाद: ${filtered.length} / ${PRODUCTS.length}`
-        : `Showing products: ${filtered.length} / ${PRODUCTS.length}`;
-
-      gridEl.innerHTML = filtered.map(p => {
-        const msg = encodeURIComponent(`Namaste Sidhgrow Chemicals, mujhe ${p.brand} (${p.tech}) ka rate aur order detail chahiye.`);
-        return `
-          <article class="card">
-            <div class="meta">
-              <span>#${p.num} • ${p.cat}</span>
+    <!-- 3. EMPLOYEE ATTENDANCE (MORNING & EVENING 6PM) + VEHICLE ODOMETER -->
+    <section id="panel-attendance" class="panel">
+      <div class="form-card">
+        <h3>Employee Attendance (Morning & Evening Closing 6 PM)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Employee Name *</label>
+            <input type="text" id="empName" placeholder="कर्मचारी का नाम" />
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="attDate" />
+          </div>
+          <div class="form-group">
+            <label>Morning Attendance Time</label>
+            <input type="time" id="attMorningTime" />
+          </div>
+          <div class="form-group">
+            <label>Evening Closing Time (6:00 PM Default)</label>
+            <input type="time" id="attEveningTime" value="18:00" />
+          </div>
+          <div class="form-group">
+            <label>Attendance Status</label>
+            <select id="attStatus">
+              <option value="Morning Present + Evening 6 PM Closed">Morning Present + Evening 6 PM Closed</option>
+              <option value="Morning Present (Pending 6 PM Closing)">Morning Present (Pending 6 PM Closing)</option>
+              <option value="Evening Closing (6 PM) Done">Evening Closing (6 PM) Done</option>
+              <option value="Leave / Half Day">Leave / Half Day</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>GPS Location</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="attGps" placeholder="Lat, Lng" readonly style="flex:1;" />
+              <button type="button" class="btn secondary" onclick="fetchGps('attGps')">GPS</button>
             </div>
-            <h2>${p.brand}</h2>
-            <div class="tech">${p.tech}</div>
-            <div class="field"><strong>${lang === "hi" ? "विवरण:" : "Description:"}</strong> ${p.desc}</div>
-            <div class="field"><strong>${lang === "hi" ? "कार्य विधि (Mode of Action):" : "Mode of Action:"}</strong> ${p.moa}</div>
-            <div class="field"><strong>${lang === "hi" ? "प्रति एकड़ मात्रा (Dose):" : "Dose:"}</strong> ${p.dose}</div>
-            <div class="field"><strong>${lang === "hi" ? "स्प्रे विधि:" : "Application:"}</strong> ${p.spray}</div>
-            <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}">
-              ${lang === "hi" ? "📲 WhatsApp पर रेट / ऑर्डर पूछें" : "📲 Ask Rate / Order on WhatsApp"}
-            </a>
-          </article>
-        `;
-      }).join("");
-    }
+          </div>
+          <div class="form-group">
+            <label>Attendance Photo</label>
+            <input type="file" id="attPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload('attPhotoInput', 'attPhotoPreview', 'attPhotoData')" />
+            <input type="hidden" id="attPhotoData" />
+            <img id="attPhotoPreview" class="photo-preview" style="display:none;" alt="Attendance Photo" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="saveAttendance()">Save Attendance</button>
+          <button class="btn warn" onclick="markEveningSixPmNow()">Mark Evening Closing (18:00)</button>
+        </div>
+      </div>
 
-    searchEl.addEventListener("input", renderProducts);
-    langBtn.addEventListener("click", () => {
-      lang = lang === "hi" ? "en" : "hi";
-      searchEl.placeholder = lang === "hi"
-        ? "ब्रांड, टेक्निकल, कैटेगरी, कीट या फसल खोजें..."
-        : "Search brand, technical, category, pest or crop...";
-      renderFilters();
-      renderProducts();
-    });
+      <div class="form-card">
+        <h3>Vehicle Odometer Reading (Opening & Closing + Auto Total KM)</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Employee / Driver Name *</label>
+            <input type="text" id="vehDriver" placeholder="कर्मचारी का नाम" />
+          </div>
+          <div class="form-group">
+            <label>Vehicle Number *</label>
+            <input type="text" id="vehNumber" placeholder="उदा. HR05-AB-1234" />
+          </div>
+          <div class="form-group">
+            <label>Opening Odometer Reading (KM) *</label>
+            <input type="number" id="vehOpenKm" placeholder="Opening KM" oninput="calcTotalKm()" />
+          </div>
+          <div class="form-group">
+            <label>Closing Odometer Reading (KM) *</label>
+            <input type="number" id="vehCloseKm" placeholder="Closing KM" oninput="calcTotalKm()" />
+          </div>
+          <div class="form-group">
+            <label>Total KM (ऑटोमैटिक हिसाब)</label>
+            <input type="text" id="vehTotalKm" value="0 KM" readonly style="font-weight:800; background:#eef4ee;" />
+          </div>
+          <div class="form-group">
+            <label>Opening Meter Photo</label>
+            <input type="file" id="vehOpenPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload('vehOpenPhotoInput', 'vehOpenPreview', 'vehOpenPhotoData')" />
+            <input type="hidden" id="vehOpenPhotoData" />
+            <img id="vehOpenPreview" class="photo-preview" style="display:none;" alt="Opening Meter" />
+          </div>
+          <div class="form-group">
+            <label>Closing Meter Photo</label>
+            <input type="file" id="vehClosePhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload('vehClosePhotoInput', 'vehClosePreview', 'vehClosePhotoData')" />
+            <input type="hidden" id="vehClosePhotoData" />
+            <img id="vehClosePreview" class="photo-preview" style="display:none;" alt="Closing Meter" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="saveVehicleLog()">Save Vehicle Odometer</button>
+        </div>
+      </div>
 
-    renderFilters();
-    renderProducts();
-  </script>
-</body>
-</html>
+      <div id="attendanceList"></div>
+      <div id="vehicleList"></div>
+    </section>
+
+    <!-- 4. WEATHER TEMP + SUGGESTION -->
+    <section id="panel-weather" class="panel">
+      <div class="form-card">
+        <h3>Weather Temperature & Spray / Field Suggestion</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>City / Location</label>
+            <input type="text" id="weatherCity" value="Karnal" placeholder="उदा. Karnal, Siliguri, Varanasi" />
+          </div>
+          <div class="form-group">
+            <label>Weather Temperature (°C)</label>
+            <input type="number" id="weatherTemp" value="22" oninput="generateWeatherSuggestion()" />
+          </div>
+          <div class="form-group">
+            <label>Humidity (%)</label>
+            <input type="number" id="weatherHumidity" value="60" oninput="generateWeatherSuggestion()" />
+          </div>
+          <div class="form-group">
+            <label>Wind Speed (km/h)</label>
+            <input type="number" id="weatherWind" value="8" oninput="generateWeatherSuggestion()" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn info" onclick="fetchLiveWeather()">Live Weather लाएँ</button>
+          <button class="btn secondary" onclick="generateWeatherSuggestion()">Suggestion अपडेट करें</button>
+        </div>
+        <div id="weatherSuggestionBox" class="alert-box alert-safe"></div>
+      </div>
+    </section>
+
+    <!-- 5. DEMO DETAILS -->
+    <section id="panel-demos" class="panel">
+      <div class="form-card">
+        <h3>Field Demo Details</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Employee / Village / Farmer</label>
+            <input type="text" id="demoFarmer" placeholder="कर्मचारी, गाँव या किसान का नाम" />
+          </div>
+          <div class="form-group">
+            <label>Crop Name *</label>
+            <input type="text" id="demoCrop" placeholder="उदा. Paddy, Wheat, Cotton, Potato" />
+          </div>
+          <div class="form-group">
+            <label>Stage of Crop</label>
+            <input type="text" id="demoStage" placeholder="उदा. Vegetative, Tillering, Flowering, Fruiting" />
+          </div>
+          <div class="form-group">
+            <label>Insect / Disease Pressure Status</label>
+            <select id="demoPressure">
+              <option value="Low (कम दबाव)">Low (कम दबाव)</option>
+              <option value="Moderate (मध्यम दबाव)">Moderate (मध्यम दबाव)</option>
+              <option value="High (अधिक दबाव)">High (अधिक दबाव)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Demo Products *</label>
+            <input list="productDatalist" id="demoProducts" placeholder="उत्पाद चुनें या लिखें (उदा. CORTEX, ZEEMAX-GR)" />
+            <datalist id="productDatalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Dose *</label>
+            <input type="text" id="demoDose" placeholder="उदा. 350 ml/acre in 180 L water" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="addDemo()">Save Demo Detail</button>
+        </div>
+      </div>
+      <div id="demoList"></div>
+    </section>
+
+    <!-- 6. GOOGLE SHEET / APPS SCRIPT SETUP -->
+    <section id="panel-settings" class="panel">
+      <div class="form-card">
+        <h3>Google Sheet / Apps Script Setup</h3>
+        <p class="form-sub">
+          यहाँ अपना Google Apps Script Web App URL पेस्ट करें। जब तक URL खाली है या नेटवर्क नहीं है, तब तक सभी रिकॉर्ड ब्राउज़र के <strong>localStorage</strong> में सुरक्षित रहेंगे।
+        </p>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Google Apps Script Web App URL</label>
+            <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="saveGasUrl()">Save URL</button>
+          <button class="btn info" onclick="syncAllPending()">Sync Pending Records</button>
+          <button class="btn secondary" onclick="exportJsonBackup()">Download JSON Backup</button>
+          <button class="btn danger" onclick="clearLocalData()">Reset Local Data</button>
+        </div>
+        <div id="syncStatusMsg" style="margin-top:10px; font-size:0.84rem; font-weight:600;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-note">
+    <span id="localSummary">Offline Ready</span>
+    <span>Field + Crop Eye • Sidhgrow Chemicals</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 72 PRODUCTS + DOSAGE CATALOG (संपूर्ण 72 उत्पाद - आसानी से संपादन योग्य)
+    // =========================================================================
+    const PRODUCTS_72 = [
+      { id: 1, name: "CORTEX", category: "Insecticide", tech: "Lambda-cyhalothrin 5% EC", crops: "Cotton, Paddy, Brinjal, Okra", pests: "Bollworm, Leaf folder, Shoot & fruit borer", dosage: "300–400 ml/acre in 150–200 L water" },
+      { id: 2, name: "ZEEMAX-GR", category: "Insecticide", tech: "Chlorantraniliprole 0.4% GR", crops: "Paddy, Sugarcane", pests: "Yellow stem borer, Leaf folder, Early shoot borer", dosage: "4 kg/acre broadcast with moist soil/sand" },
+      { id: 3, name: "THIAMEX-25", category: "Insecticide", tech: "Thiamethoxam 25% WG", crops: "Paddy, Cotton, Okra, Mustard", pests: "BPH, WBPH, Whitefly, Aphids, Jassids", dosage: "80–100 g/acre" },
+      { id: 4, name: "IMIDACLOPRID-17.8", category: "Insecticide", tech: "Imidacloprid 17.8% SL", crops: "Cotton, Chilli, Okra, Citrus", pests: "Aphids, Jassids, Thrips, Whitefly", dosage: "100–125 ml/acre" },
+      { id: 5, name: "EMAMECTIN-5", category: "Insecticide", tech: "Emamectin Benzoate 5% SG", crops: "Cotton, Chilli, Cabbage, Chickpea", pests: "Fruit borer, Pod borer, Diamondback moth", dosage: "80–100 g/acre" },
+      { id: 6, name: "FIPRONIL-5SC", category: "Insecticide", tech: "Fipronil 5% SC", crops: "Paddy, Cabbage", pests: "Stem borer, Leaf folder, DBM", dosage: "400–500 ml/acre" },
+      { id: 7, name: "FIPRONIL-0.3GR", category: "Insecticide", tech: "Fipronil 0.3% GR", crops: "Paddy, Sugarcane", pests: "Stem borer, Termites, Root grub", dosage: "8–10 kg/acre" },
+      { id: 8, name: "CARTAP-50SP", category: "Insecticide", tech: "Cartap Hydrochloride 50% SP", crops: "Paddy", pests: "Stem borer, Leaf folder", dosage: "400 g/acre" },
+      { id: 9, name: "CARTAP-4G", category: "Insecticide", tech: "Cartap Hydrochloride 4% GR", crops: "Paddy", pests: "Stem borer, Leaf folder, Whorl maggot", dosage: "7.5–10 kg/acre" },
+      { id: 10, name: "PROFENOFOS-50", category: "Insecticide", tech: "Profenofos 50% EC", crops: "Cotton", pests: "Bollworms, Whitefly, Aphids", dosage: "400–500 ml/acre" },
+      { id: 11, name: "ACEPHATE-75", category: "Insecticide", tech: "Acephate 75% SP", crops: "Cotton, Safflower", pests: "Jassids, Aphids, Bollworms", dosage: "300–400 g/acre" },
+      { id: 12, name: "BIFENTHRIN-10", category: "Insecticide", tech: "Bifenthrin 10% EC", crops: "Cotton, Paddy", pests: "Bollworm, Whitefly, Stem borer", dosage: "320 ml/acre" },
+      { id: 13, name: "CHLORPYRIFOS-20", category: "Insecticide", tech: "Chlorpyrifos 20% EC", crops: "Paddy, Gram, Mustard", pests: "Leaf folder, Stem borer, Cutworm, Sawfly", dosage: "500–800 ml/acre" },
+      { id: 14, name: "QUINALPHOS-25", category: "Insecticide", tech: "Quinalphos 25% EC", crops: "Paddy, Cotton, Tomato", pests: "Brown plant hopper, Bollworm, Fruit borer", dosage: "400–500 ml/acre" },
+      { id: 15, name: "DICHLORVOS-76", category: "Insecticide", tech: "Dichlorvos 76% EC", crops: "Paddy, Tea, Castor", pests: "Leaf roller, Caterpillar, Tea mosquito bug", dosage: "200–300 ml/acre" },
+      { id: 16, name: "CYPERMETHRIN-25", category: "Insecticide", tech: "Cypermethrin 25% EC", crops: "Cotton, Okra", pests: "Bollworms, Shoot & fruit borer", dosage: "160–220 ml/acre" },
+      { id: 17, name: "DELTAMETHRIN-2.8", category: "Insecticide", tech: "Deltamethrin 2.8% EC", crops: "Cotton, Paddy", pests: "Bollworm, Hispa, Stem borer", dosage: "150–200 ml/acre" },
+      { id: 18, name: "ACETAMIPRID-20", category: "Insecticide", tech: "Acetamiprid 20% SP", crops: "Cotton, Chilli, Rose", pests: "Aphids, Jassids, Whitefly", dosage: "40–60 g/acre" },
+      { id: 19, name: "PYMETROZINE-50", category: "Insecticide", tech: "Pymetrozine 50% WG", crops: "Paddy", pests: "Brown plant hopper (BPH), WBPH", dosage: "120 g/acre" },
+      { id: 20, name: "DINOTEFURAN-20", category: "Insecticide", tech: "Dinotefuran 20% SG", crops: "Paddy, Cotton", pests: "BPH, Sucking pests", dosage: "80–100 g/acre" },
+      { id: 21, name: "FLONICAMID-50", category: "Insecticide", tech: "Flonicamid 50% WG", crops: "Cotton, Chilli", pests: "Aphids, Jassids, Whitefly, Thrips", dosage: "60–80 g/acre" },
+      { id: 22, name: "DIAFENTHIURON-50", category: "Insecticide", tech: "Diafenthiuron 50% WP", crops: "Cotton, Cabbage", pests: "Whitefly, Aphids, Jassids, DBM", dosage: "240–300 g/acre" },
+      { id: 23, name: "NOVALURON-10", category: "Insecticide", tech: "Novaluron 10% EC", crops: "Cotton, Chilli, Tomato", pests: "American bollworm, Tobacco caterpillar", dosage: "300–400 ml/acre" },
+      { id: 24, name: "LUFENURON-5.4", category: "Insecticide", tech: "Lufenuron 5.4% EC", crops: "Gram, Cabbage", pests: "Pod borer, Diamondback moth", dosage: "240 ml/acre" },
+      { id: 25, name: "MANCOZEB-75", category: "Fungicide", tech: "Mancozeb 75% WP", crops: "Potato, Tomato, Paddy, Chilli", pests: "Early/Late blight, Blast, Leaf spot", dosage: "600–800 g/acre" },
+      { id: 26, name: "CARBENDAZIM-50", category: "Fungicide", tech: "Carbendazim 50% WP", crops: "Paddy, Wheat, Barley, Grapes", pests: "Blast, Loose smut, Powdery mildew", dosage: "200–300 g/acre" },
+      { id: 27, name: "CARBENDAZIM+MANCOZEB", category: "Fungicide", tech: "Carbendazim 12% + Mancozeb 63% WP", crops: "Paddy, Potato, Chilli, Groundnut", pests: "Blast, Sheath blight, Early/Late blight", dosage: "400–600 g/acre" },
+      { id: 28, name: "AZOXYSTROBIN-23", category: "Fungicide", tech: "Azoxystrobin 23% SC", crops: "Chilli, Potato, Tomato, Grapes", pests: "Fruit rot, Powdery mildew, Early/Late blight", dosage: "200 ml/acre" },
+      { id: 29, name: "TEBUCONAZOLE-25.9", category: "Fungicide", tech: "Tebuconazole 25.9% EC", crops: "Paddy, Chilli, Onion", pests: "Sheath blight, Fruit rot, Purple blotch", dosage: "200–300 ml/acre" },
+      { id: 30, name: "PROPICONAZOLE-25", category: "Fungicide", tech: "Propiconazole 25% EC", crops: "Paddy, Wheat, Groundnut", pests: "Sheath blight, Karnal bunt, Rust, Tikka leaf spot", dosage: "200 ml/acre" },
+      { id: 31, name: "HEXACONAZOLE-5", category: "Fungicide", tech: "Hexaconazole 5% EC", crops: "Paddy, Mango, Grapes", pests: "Sheath blight, Powdery mildew", dosage: "300–400 ml/acre" },
+      { id: 32, name: "METALAXYL+MANCOZEB", category: "Fungicide", tech: "Metalaxyl 8% + Mancozeb 64% WP", crops: "Potato, Grapes, Pearl millet", pests: "Late blight, Downy mildew", dosage: "500–800 g/acre" },
+      { id: 33, name: "COPPER-OXYCHLORIDE", category: "Fungicide", tech: "Copper Oxychloride 50% WP", crops: "Potato, Tomato, Citrus, Chilli", pests: "Late blight, Leaf spot, Canker, Dieback", dosage: "600–1000 g/acre" },
+      { id: 34, name: "TRICYCLAZOLE-75", category: "Fungicide", tech: "Tricyclazole 75% WP", crops: "Paddy", pests: "Leaf blast, Neck blast", dosage: "120–150 g/acre" },
+      { id: 35, name: "KITAZIN-48", category: "Fungicide", tech: "Iprobenfos 48% EC", crops: "Paddy", pests: "Blast, Sheath blight", dosage: "300–400 ml/acre" },
+      { id: 36, name: "CAPTAN-50", category: "Fungicide", tech: "Captan 50% WP", crops: "Apple, Potato, Chilli", pests: "Scab, Early/Late blight, Fruit rot", dosage: "500–600 g/acre" },
+      { id: 37, name: "SULPHUR-80WDG", category: "Fungicide", tech: "Sulphur 80% WDG", crops: "Pea, Apple, Cumin, Mango", pests: "Powdery mildew, Scab, Mites", dosage: "800–1000 g/acre" },
+      { id: 38, name: "AZOXY+TEBU", category: "Fungicide", tech: "Azoxystrobin 18.2% + Difenoconazole 11.4% SC", crops: "Chilli, Paddy, Onion", pests: "Anthracnose, Sheath blight, Purple blotch", dosage: "200 ml/acre" },
+      { id: 39, name: "PRETILACHLOR-50", category: "Herbicide", tech: "Pretilachlor 50% EC", crops: "Transplanted Paddy", pests: "Echinochloa, Cyperus, Annual sedges/grasses", dosage: "500–600 ml/acre within 0–3 DAT" },
+      { id: 40, name: "BISPYRIBAC-10", category: "Herbicide", tech: "Bispyribac Sodium 10% SC", crops: "Nursery & Transplanted Paddy", pests: "Echinochloa, Ischaemum, Sedges, Broadleaf weeds", dosage: "80–100 ml/acre at 15–25 DAT" },
+      { id: 41, name: "PENDIMETHALIN-30", category: "Herbicide", tech: "Pendimethalin 30% EC", crops: "Wheat, Soybean, Cotton, Onion", pests: "Phalaris minor, Chenopodium, Annual weeds", dosage: "1000–1300 ml/acre pre-emergence" },
+      { id: 42, name: "CLODINAFOP-15", category: "Herbicide", tech: "Clodinafop-propargyl 15% WP", crops: "Wheat", pests: "Phalaris minor (Mandusi/Gulli danda)", dosage: "160 g/acre at 30–35 DAS" },
+      { id: 43, name: "METSULFURON-20", category: "Herbicide", tech: "Metsulfuron Methyl 20% WP", crops: "Wheat, Direct-seeded Paddy", pests: "Broadleaf weeds (Bathua, Melilotus, Anagallis)", dosage: "8 g/acre" },
+      { id: 44, name: "2,4-D AMINE-58", category: "Herbicide", tech: "2,4-D Dimethylamine Salt 58% SL", crops: "Wheat, Maize, Sorghum", pests: "Broadleaf weeds", dosage: "300–500 ml/acre" },
+      { id: 45, name: "ATRAZINE-50", category: "Herbicide", tech: "Atrazine 50% WP", crops: "Maize, Sugarcane", pests: "Annual grasses & broadleaf weeds", dosage: "400–800 g/acre pre/early post-emergence" },
+      { id: 46, name: "GLYPHOSATE-41", category: "Herbicide", tech: "Glyphosate 41% SL", crops: "Tea, Non-crop / Bunds", pests: "Perennial & annual grasses/broadleaf weeds", dosage: "800–1200 ml/acre directed spray" },
+      { id: 47, name: "PARAQUAT-24", category: "Herbicide", tech: "Paraquat Dichloride 24% SL", crops: "Tea, Potato, Cotton", pests: "Annual broadleaf & grassy weeds", dosage: "500–800 ml/acre" },
+      { id: 48, name: "OXYFLUORFEN-23.5", category: "Herbicide", tech: "Oxyfluorfen 23.5% EC", crops: "Onion, Potato, Direct-seeded Paddy", pests: "Annual broadleaf & grassy weeds", dosage: "250–350 ml/acre" },
+      { id: 49, name: "QUIZALOFOP-5", category: "Herbicide", tech: "Quizalofop-ethyl 5% EC", crops: "Soybean, Cotton, Onion", pests: "Grassy weeds (Echinochloa, Digitaria, Setaria)", dosage: "300–400 ml/acre" },
+      { id: 50, name: "IMAZETHAPYR-10", category: "Herbicide", tech: "Imazethapyr 10% SL", crops: "Soybean, Groundnut", pests: "Grassy & broadleaf weeds", dosage: "300–400 ml/acre" },
+      { id: 51, name: "GIBBERELLIC-0.001", category: "PGR", tech: "Gibberellic Acid 0.001% L", crops: "Paddy, Cotton, Grapes, Vegetables", pests: "Promotes flowering, fruit set & elongation", dosage: "300–400 ml/acre" },
+      { id: 52, name: "BRASSINOLIDE-0.04", category: "PGR", tech: "Brassinosteroid / Brassinolide 0.04% EC", crops: "Cotton, Paddy, Vegetables, Pulses", pests: "Stress tolerance, bud retention & yield boost", dosage: "150–250 ml/acre" },
+      { id: 53, name: "HUMIC-GOLD-98", category: "PGR", tech: "Humic & Fulvic Acid Complex", crops: "All Field & Horticultural Crops", pests: "Root development & nutrient uptake", dosage: "250–500 g/acre soil or foliar" },
+      { id: 54, name: "SEAWEED-EXTRACT", category: "PGR", tech: "Ascophyllum nodosum Seaweed Extract", crops: "Vegetables, Fruits, Cereals, Pulses", pests: "Vigorous growth, flower/fruit retention", dosage: "300–500 ml/acre" },
+      { id: 55, name: "MPIX-MEPIQUAT", category: "PGR", tech: "Mepiquat Chloride 5% AS", crops: "Cotton", pests: "Controls excessive vegetative growth & boll shed", dosage: "200–300 ml/acre" },
+      { id: 56, name: "PACLO-BOOST-23", category: "PGR", tech: "Paclobutrazol 23% SC", crops: "Mango, Fruit Crops", pests: "Regulates canopy & induces uniform flowering", dosage: "As per tree canopy & age" },
+      { id: 57, name: "AMINO-VITA", category: "PGR", tech: "Hydrolyzed Amino Acids & Peptides", crops: "All Crops", pests: "Recovery from abiotic stress & spray shock", dosage: "300–400 ml/acre" },
+      { id: 58, name: "SILICON-SPREADER", category: "PGR", tech: "Organosilicone Super Spreader-Sticker", crops: "All Spray Applications", pests: "Improves wetting, rainfastness & coverage", dosage: "30–50 ml per 150–200 L tank" },
+      { id: 59, name: "AZOTOBACTER-BIO", category: "Bio-Fertilizer", tech: "Azotobacter chroococcum (CFU 1x10^8/g)", crops: "Wheat, Paddy, Maize, Cotton, Vegetables", pests: "Atmospheric nitrogen fixation", dosage: "500 g–1 kg/acre with FYM/compost" },
+      { id: 60, name: "PSB-PHOSPHO", category: "Bio-Fertilizer", tech: "Phosphate Solubilizing Bacteria", crops: "All Crops", pests: "Solubilizes fixed soil phosphorus", dosage: "500 g–1 kg/acre" },
+      { id: 61, name: "KMB-POTASH", category: "Bio-Fertilizer", tech: "Potash Mobilizing Bacteria", crops: "Potato, Sugarcane, Banana, Cereals", pests: "Mobilizes unavailable soil potassium", dosage: "500 g–1 kg/acre" },
+      { id: 62,
